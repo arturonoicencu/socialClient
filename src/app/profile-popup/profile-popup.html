@@ -1,0 +1,8 @@
+<div class="card-body">
+  <h5 class="card-title">I tuoi dati</h5>
+  <hr/>
+  <p class="card-text">Username: {{tokenData?.username?.toUpperCase()}}</p>
+  <p class="card-text">Followers: {{followerNumber}}</p>
+  <p class="card-text">Following: {{followingNumber}}</p>
+  <a href="/profile/{{this.tokenData?.sub}}" class="btn btn-sm btn-primary w-100" >Vai al profilo</a>
+</div>

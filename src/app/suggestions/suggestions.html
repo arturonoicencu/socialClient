@@ -1,0 +1,10 @@
+<div class="card-body">
+  <h5 class="card-title">Suggerimenti</h5><hr/>
+  <ul class="list-unstyled">
+    <li class="mt-4" *ngFor="let user of users()">
+      <a class="text-decoration-none " data-id={{user?.id}} [routerLink]="`/profile/${user?.id}`"
+        >{{user?.username}} <button class="btn btn-sm btn-outline-primary float-end" (click)="follow(ref)" #ref>Segui</button></a
+      >
+    </li>
+  </ul>
+</div>

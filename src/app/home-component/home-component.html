@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Social Network Home</title>
+
+    <style>
+      .login-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+      }
+
+      .login-card {
+        max-width: 400px;
+        width: 90%;
+      }
+
+      .posts-column {
+        height: 65vh;
+        overflow-y: auto;
+        padding-right: 6px;
+      }
+
+      .posts-column::-webkit-scrollbar {
+        width: 8px;
+      }
+      .posts-column::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+      }
+      .posts-column::-webkit-scrollbar-thumb {
+        background-color: #0d6efd;
+        border-radius: 10px;
+        border: 2px solid #f1f1f1;
+      }
+      .posts-column::-webkit-scrollbar-thumb:hover {
+        background-color: #0b5ed7;
+      }
+      .posts-column {
+        scrollbar-width: thin;
+        scrollbar-color: #0d6efd #f1f1f1;
+      }
+    </style>
+  </head>
+  <body class="bg-light">
+    <div *ngIf="loginPopup" class="login-overlay">
+      <div class="card login-card shadow-lg rounded-4">
+        <div class="card-body text-center p-4">
+          <h4 class="mb-3 text-primary">Benvenuto su Rete Sociale</h4>
+          <p class="text-muted">Accedi al tuo account o registrati per unirti alla community.</p>
+          <div class="d-grid gap-2 mt-4">
+            <a href="/login" class="btn btn-primary btn-lg rounded-pill"> Esegui il login </a>
+            <a href="/signup" class="btn btn-outline-primary btn-lg rounded-pill"> Registrati </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="#">Rete Sociale</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav" *ngIf="loggedIn">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">Messaggi</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">Notifiche</a></li>
+            <li class="nav-item"><a class="nav-link" href="/profile/{{tokenData?.sub}}">Profilo</a></li>
+            <li class="nav-item"><a (click)="logout()" class="nav-link">Logout</a></li>
+          </ul>
+        </div>
+
+        <div class="collapse navbar-collapse" id="navbarNav" *ngIf="!loggedIn">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link active" href="/login">Login</a></li>
+            <li class="nav-item"><a class="nav-link" href="/signup">Signup</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container mt-4">
+      <div class="row">
+        <div class="col-lg-3 mb-4">
+          <div class="card shadow-sm mb-3">
+            <profile-popup></profile-popup>
+          </div>
+          <div class="card shadow-sm">
+            <suggestions></suggestions>
+          </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+          <div class="card shadow-sm mb-4">
+            <div class="card-body">
+              <add-post-component [posts]="posts()"></add-post-component>
+            </div>
+          </div>
+
+          <div class="posts-column">
+            <div *ngFor="let post of posts().reverse()">
+              <post-component [post-data]="post"></post-component>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-3 mb-4">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">In hype</h5><hr/>
+              <ul class="list-unstyled">
+                <li class="mb-2"><a href="#" class="text-decoration-none">#Springboot</a></li>
+                <li class="mb-2"><a href="#" class="text-decoration-none">#Angular</a></li>
+                <li><a href="#" class="text-decoration-none">#Bootstrap</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

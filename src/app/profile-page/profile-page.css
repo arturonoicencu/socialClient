@@ -1,0 +1,19 @@
+.back-btn {
+  width: 56px;
+  height: 56px;
+  font-size: 18px;
+  color: #0d6efd; /* colore primario MySocial */
+  background-color: #ffffff;
+  border: 1px solid #0d6efd;
+  transition: all 0.2s ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-btn:hover {
+  background-color: #0d6efd;
+  color: #ffffff;
+  transform: scale(1.1);
+  cursor: pointer;
+}
