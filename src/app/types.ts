@@ -24,12 +24,38 @@ export interface SignupReq{
   roles?:Roles[]
 };
 
+export interface Story {
+  user: string;
+  content: string;
+}
+
+export type Group = {
+  id?:string,
+  name:string | null | undefined,
+  descrizione:string | null | undefined,
+  members?:User[] | undefined,
+  postIds?:string[] | undefined,
+  isMember?:boolean
+}
+
+export interface TrendingItem {
+  tag: string;
+  count: number;
+}
+
+export interface ExploreItem {
+  title: string;
+  postsCount: number;
+}
+
+
 export type Post = {
     id?:string ,
     titolo:string | null | undefined;
     descrizione:string | null | undefined;
     pubblicatoDa:string | null | undefined;
-    createdAt:Date
+    createdAt:Date,
+    groups?:Group[]
 }
 
 export interface JWT{
@@ -62,6 +88,7 @@ export enum Urls{
     FOLLOWS_SERVICE_BASE_URL = 'http://localhost:9113/api/follows',
     LIKES_SERVICE_BASE_URL = 'http://localhost:9113/api/likes',
     COMMENTS_SERVICE_BASE_URL = 'http://localhost:9113/api/comments',
+    GROUPS_SERVICE_BASE_URL = 'http://localhost:9114/api/groups',
 }
 
 export type Follow = {

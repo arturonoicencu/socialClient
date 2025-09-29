@@ -20,6 +20,7 @@ import { jwtDecode } from 'jwt-decode';
 export class ProfilePage {
   protected user = signal<User | null>(null);
   protected userId!: number;
+  private token = ""
   protected userData = signal<User | null>(null);
   protected followers = signal<Follow[]>([]);
   protected following = signal<Follow[]>([]);
@@ -37,8 +38,8 @@ export class ProfilePage {
   ) {}
 
   ngOnInit() {
-    const jwt = this.cookie.get('jwt');
-    this.myData = jwtDecode(jwt);
+    this.token = this.cookie.get('jwt');
+    this.myData = jwtDecode(this.token);
 
     combineLatest([this.router.paramMap, this.router.queryParamMap])
       .pipe(
@@ -62,7 +63,7 @@ export class ProfilePage {
         if (user) {
           this.user.set(user);
           this.userData.set(user);
-          this.loadRelatedData(user, jwt);
+          this.loadRelatedData(user, this.token);
         } else {
           console.error("User not found: No valid 'userId' or 'username' was provided.");
         }
@@ -78,6 +79,14 @@ export class ProfilePage {
       this.followers.set(followers);
       this.following.set(following);
       this.posts.set(posts);
+    });
+  }
+  follow(ref: HTMLButtonElement) {
+    const followeeId = ref.parentElement?.getAttribute('id') as unknown as number;
+    console.log(followeeId)
+    this.relationService.follow(followeeId, this.token).subscribe((res) => {
+      console.log(res)
+      ref.textContent = 'Unfollow';
     });
   }
 }

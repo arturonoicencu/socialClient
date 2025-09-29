@@ -16,7 +16,7 @@ export class PostComponent {
   comments = signal<Comment[]>([]);
   liked = false;
   commentsOpen = false;
-  @Input('post-data') postData: Post = { id: '', titolo: '', pubblicatoDa: '', descrizione: '', createdAt: new Date };
+  @Input('post-data') postData: Post = { id: '', titolo: '', pubblicatoDa: '', descrizione: '', createdAt: new Date,groups:[] };
 
   constructor(private postService: PostService, private cookie: CookieService) {}
 
@@ -31,6 +31,7 @@ export class PostComponent {
     this.postService.getLikes(this.postData?.id, this.cookie.get('jwt')).subscribe((res) => {
       this.likes.set(res.length);
     });
+    console.log(this.postData)
 
     this.postService.getPostComments(this.postData.id, this.cookie.get('jwt')).subscribe((res) => {
       this.comments.set(res);

@@ -49,9 +49,36 @@
         scrollbar-width: thin;
         scrollbar-color: #0d6efd #f1f1f1;
       }
+
+      .stats-card {
+        margin-bottom: 1rem;
+      }
+
+      .story-card img {
+        border-radius: 1rem;
+        width: 100%;
+        height: 120px;
+        object-fit: cover;
+      }
+
+      .trending-item img {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 0.5rem;
+        margin-right: 0.75rem;
+      }
+
+      .explore-card img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 1rem;
+      }
     </style>
   </head>
   <body class="bg-light">
+    <!-- Login Overlay -->
     <div *ngIf="loginPopup" class="login-overlay">
       <div class="card login-card shadow-lg rounded-4">
         <div class="card-body text-center p-4">
@@ -65,6 +92,7 @@
       </div>
     </div>
 
+    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
       <div class="container">
         <a class="navbar-brand fw-bold" href="#">Rete Sociale</a>
@@ -79,11 +107,30 @@
 
         <div class="collapse navbar-collapse" id="navbarNav" *ngIf="loggedIn">
           <ul class="navbar-nav ms-auto">
-            <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
-            <li class="nav-item"><a class="nav-link" href="#">Messaggi</a></li>
+            <li class="nav-item">
+              <a class="nav-link active" style="cursor: pointer" (click)="showCreateGroup = true">
+                Crea gruppo
+              </a>
+              <group-create-popup
+                *ngIf="showCreateGroup"
+                (created)="onGroupCreated($event)"
+                (closePopup)="showCreateGroup = false"
+              >
+              </group-create-popup>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" style="cursor: pointer" (click)="showJoinGroup = true">
+                Entra gruppo
+              </a>
+            </li>
+
             <li class="nav-item"><a class="nav-link" href="#">Notifiche</a></li>
-            <li class="nav-item"><a class="nav-link" href="/profile/{{tokenData?.sub}}">Profilo</a></li>
-            <li class="nav-item"><a (click)="logout()" class="nav-link">Logout</a></li>
+            <li class="nav-item">
+              <a class="nav-link" href="/profile/{{ tokenData?.sub }}">Profilo</a>
+            </li>
+            <li class="nav-item">
+              <a (click)="logout()" style="cursor: pointer" class="nav-link">Logout</a>
+            </li>
           </ul>
         </div>
 
@@ -95,25 +142,67 @@
         </div>
       </div>
     </nav>
+    <group-join-popup
+      *ngIf="showJoinGroup"
+      (joined)="onGroupJoined($event)"
+      (closePopup)="showJoinGroup = false"
+    ></group-join-popup>
 
     <div class="container mt-4">
       <div class="row">
+        <!-- Colonna sinistra -->
         <div class="col-lg-3 mb-4">
-          <div class="card shadow-sm mb-3">
+          <div class="card shadow-sm mb-3 rounded-3 p-3">
             <profile-popup></profile-popup>
           </div>
-          <div class="card shadow-sm">
+
+          <div class="card shadow-sm rounded-3 p-3 mb-3">
             <suggestions></suggestions>
+          </div>
+          <div class="card shadow-sm stats-card p-4 text-center rounded-3">
+            <h6 class="fw-bold">📊 Statistiche Utente</h6>
+            <hr/>
+            <hr class="border-light" />
+            <div class="d-flex justify-content-around">
+              <div>
+                <h5 class="text-primary">{{ userPostsCount }}</h5>
+                <small>Post</small>
+              </div>
+              <div>
+                <h5 class="text-primary">{{ userFollowers.length }}</h5>
+                <small>Followers</small>
+              </div>
+              <div>
+                <h5 class="text-primary">{{ userFollowing.length }}</h5>
+                <small>Following</small>
+              </div>
+            </div>
           </div>
         </div>
 
         <div class="col-lg-6 mb-4">
-          <div class="card shadow-sm mb-4">
+          <!-- 
+          <div class="card shadow-sm mb-4 rounded-3 p-3 bg-light">
+            <h5 class="mb-3 fw-bold">🔥 Storie Recenti</h5>
+            <div class="d-flex flex-column gap-2">
+              <div
+                class="story-card p-3 rounded-2 border bg-white shadow-sm"
+                *ngFor="let story of recentStories"
+              >
+                <span class="fw-bold">{{ story.user }}</span> ✨ {{ story.content }}
+              </div>
+            </div>
+          </div>
+          -->
+
+          <!-- Add post -->
+          <div class="card shadow-sm mb-4 rounded-3">
             <div class="card-body">
               <add-post-component [posts]="posts()"></add-post-component>
             </div>
           </div>
 
+          <!-- Feed principale -->
           <div class="posts-column">
             <div *ngFor="let post of posts().reverse()">
               <post-component [post-data]="post"></post-component>
@@ -121,15 +210,42 @@
           </div>
         </div>
 
+        <!-- Colonna destra -->
         <div class="col-lg-3 mb-4">
-          <div class="card shadow-sm">
-            <div class="card-body">
-              <h5 class="card-title">In hype</h5><hr/>
-              <ul class="list-unstyled">
-                <li class="mb-2"><a href="#" class="text-decoration-none">#Springboot</a></li>
-                <li class="mb-2"><a href="#" class="text-decoration-none">#Angular</a></li>
-                <li><a href="#" class="text-decoration-none">#Bootstrap</a></li>
-              </ul>
+          <!-- Tag In Hype -->
+          <div class="card shadow-sm mb-3 rounded-3 p-3 bg-warning bg-opacity-10">
+            <h5 class="card-title fw-bold">🔥 In Hype</h5>
+            <hr />
+            <ul class="list-unstyled mb-0">
+              <li *ngFor="let tag of hypeTags" class="badge bg-warning text-dark me-1 mb-1">
+                #{{ tag }} ✨
+              </li>
+            </ul>
+          </div>
+
+          <!-- Trending testuale -->
+          <div class="card shadow-sm mb-3 rounded-3 p-3 bg-light">
+            <h5 class="card-title fw-bold">📈 Trending</h5>
+            <hr />
+            <div
+              *ngFor="let trend of trending"
+              class="d-flex justify-content-between p-2 mb-2 rounded-2 border bg-white shadow-sm"
+            >
+              <span>{{ trend.tag }} 🔥</span>
+              <span class="badge bg-primary text-white">{{ trend.count }}</span>
+            </div>
+          </div>
+
+          <!-- Sezione Esplora con mini immagini -->
+          <div class="card shadow-sm rounded-3 p-3">
+            <h5 class="card-title fw-bold">🔍 Esplora</h5>
+            <hr />
+            <div
+              *ngFor="let explore of exploreContent"
+              class="explore-card mb-3 p-2 rounded-2 border bg-white shadow-sm d-flex justify-content-between align-items-center"
+            >
+              <span>🔹 {{ explore.title }}</span>
+              <span class="badge bg-success">{{ explore.postsCount }}</span>
             </div>
           </div>
         </div>

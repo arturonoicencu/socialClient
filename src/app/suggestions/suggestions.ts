@@ -30,8 +30,11 @@ export class Suggestions {
   }
 
   follow(ref: HTMLButtonElement) {
-    const followeeId = ref.parentElement?.getAttribute('id') as unknown as number;
+    const idContainer = ref.parentNode?.childNodes[0] as HTMLElement
+    const followeeId = idContainer.getAttribute("id") as unknown as number;
+
     this.relationService.follow(followeeId, this.token).subscribe((res) => {
+      console.log(res)
       ref.textContent = "Unfollow"
     });
   }

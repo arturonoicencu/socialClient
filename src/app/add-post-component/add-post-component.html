@@ -1,17 +1,58 @@
-<body>
-  <form [formGroup]="form" (ngSubmit)="addPost()">
+<form [formGroup]="form" (ngSubmit)="addPost()">
+  <input
+    type="text"
+    formControlName="titolo"
+    class="form-control mb-2"
+    placeholder="Titolo del post"
+  />
+
+  <textarea
+    class="form-control mb-2"
+    rows="3"
+    formControlName="descrizione"
+    [placeholder]="placeholder"
+  ></textarea>
+
+  <div class="chip-input form-control d-flex flex-wrap align-items-center gap-2 mb-2 p-2">
+    <span
+      *ngFor="let g of selectedGroups"
+      class="badge rounded-pill bg-primary d-flex align-items-center px-2 py-1"
+    >
+      {{ g.name }}
+      <button
+        type="button"
+        class="btn-close btn-close-white ms-2"
+        aria-label="Remove"
+        (click)="removeGroup(g)"
+      ></button>
+    </span>
+
     <input
       type="text"
-      formControlName="titolo"
-      class="form-control mb-2"
-      placeholder="Titolo del post"
+      [(ngModel)]="groupSearch"
+      (input)="searchGroups(ref)"
+      #ref
+      class="border-0 flex-grow-1"
+      style="min-width: 120px; outline: none"
+      [placeholder]="form.get('groupSearch')?.pristine ? '' : '🔍 Aggiungi un gruppo'"
+      name="groupSearch"
     />
-    <textarea
-      class="form-control mb-2"
-      rows="3"
-      formControlName="descrizione"
-      placeholder="What's on your mind?"
-    ></textarea>
-    <button class="btn btn-primary w-100">Posta</button>
-  </form>
-</body>
+  </div>
+
+  <ul
+    *ngIf="filteredGroups.length > 0"
+    class="list-group position-absolute w-100 shadow-sm"
+    style="z-index: 1000"
+  >
+    <li
+      *ngFor="let g of filteredGroups"
+      (click)="selectGroup(g)"
+      class="list-group-item list-group-item-action"
+      style="cursor: pointer"
+    >
+      {{ g.name }}
+    </li>
+  </ul>
+
+  <button class="btn btn-primary w-100 mt-4" [disabled]="form.invalid">Posta</button>
+</form>

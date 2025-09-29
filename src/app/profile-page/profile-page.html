@@ -29,6 +29,8 @@
       <button
         class="btn btn-outline-light rounded-pill mt-2 mt-md-0"
         *ngIf="!(userData()?.id === myData?.sub)"
+        (click)="follow(ref)"
+        #ref
       >
         Segui
       </button>
@@ -37,6 +39,7 @@
 
   <div class="row flex-grow-1 g-0" style="overflow: hidden">
     <div class="col-lg-9 bg-white p-4" style="overflow-y: auto">
+      <h3>Posts pubblicati ({{posts().length}})</h3><hr/>
       <div *ngIf="posts().length === 0" class="text-center text-muted my-5">
         Nessun post ancora...
       </div>
@@ -52,7 +55,7 @@
         <p class="mb-0">{{ followers().length }}</p>
       </div>
 
-      <div class="card shadow-sm mb-4 p-3 text-center"  (click)="followingPopup = !followingPopup">
+      <div class="card shadow-sm mb-4 p-3 text-center" (click)="followingPopup = !followingPopup">
         <h6 class="text-muted">Following</h6>
         <p class="mb-0">{{ following().length }}</p>
       </div>
